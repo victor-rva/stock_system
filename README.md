@@ -1,87 +1,86 @@
-```markdown
-# Controle de Estoque com Concorrência
+# Inventory Management System with Concurrency Control
 
-Este projeto implementa uma **API RESTful em Flask (Python)** com banco **MySQL**,  
-acompanhada de um **frontend em HTML, CSS e JavaScript puro**, simulando um **painel real de controle de estoque**.
+This project implements a **RESTful API in Flask (Python)** backed by **MySQL**, accompanied by a **vanilla HTML, CSS, and JavaScript frontend**, simulating a **real-world inventory management dashboard**.
 
-O foco é demonstrar boas práticas de arquitetura backend, **controle de concorrência em transações** e integração entre backend e frontend sem frameworks.
+The focus is on demonstrating backend architecture best practices, **transactional concurrency control**, and framework-free integration between backend and frontend.
 
 ---
 
-## Estrutura do Projeto
+## Project Structure
 
-
-inventory-system/
+```text
+stock_system/
 │
 ├─ backend/
-│  ├─ app.py                      # Inicializa o Flask e registra os blueprints
-│  ├─ db.py                       # Gerencia conexão MySQL via variáveis .env
-│  ├─ schema.sql                  # Criação das tabelas do banco
-│  ├─ seed.sql                    # Dados iniciais para testes
-│  ├─ requirements.txt            # Dependências Python
-│  ├─ .env                        # Variáveis de ambiente
+│  ├─ app.py                      # Initializes Flask and registers blueprints
+│  ├─ db.py                       # Manages MySQL connection via .env variables
+│  ├─ schema.sql                  # Database table definitions
+│  ├─ seed.sql                    # Initial seed data for testing
+│  ├─ requirements.txt            # Python dependencies
+│  ├─ .env                        # Environment variables (not committed)
 │  │
 │  ├─ routes/
 │  │   ├─ products.py             # GET /products, GET /products/{id}
 │  │   ├─ orders.py               # GET /orders, POST /orders
-│  │   └─ admin_products.py       # Rotas administrativas (/admin/products)
+│  │   └─ admin_products.py       # Admin routes (/admin/products)
 │  │
 │  ├─ models/
-│  │   ├─ product_model.py        # Funções SQL relacionadas a produtos
-│  │   └─ order_model.py          # Funções SQL relacionadas a pedidos
+│  │   ├─ product_model.py        # SQL queries related to products
+│  │   └─ order_model.py          # SQL queries related to orders
 │  │
 │  ├─ services/
-│  │   └─ order_service.py        # Lógica de transação e concorrência
+│  │   └─ order_service.py        # Transaction and concurrency logic
 │  │
 │  └─ tests/
-│      └─ concurrency_test.py     # Teste de requisições simultâneas (concorrência)
+│      └─ concurrency_test.py     # Concurrent requests stress test
 │
 ├─ frontend/
-│  ├─ index.html                  # Interface principal do painel de estoque
+│  ├─ index.html                  # Main inventory dashboard interface
 │  ├─ css/
-│  │   └─ style.css               # Estilos do painel
+│  │   └─ style.css               # Dashboard styles
 │  └─ js/
-│      └─ script.js                  # Integrações com a API via fetch()
+│      └─ script.js               # API integrations via fetch()
 │
 └─ README.md
-
+```
 
 ---
 
-## Configuração e Execução
+## Setup and Running
 
-### Requisitos
+### Requirements
+
 - **Python 3.10+**
 - **MySQL 8+**
-- Navegador moderno (Chrome)
+- Modern web browser (e.g., Chrome)
 
 ---
 
-### Criar o banco e tabelas
+### Create the Database and Tables
 
 ```bash
 mysql -u root -p < backend/schema.sql
 mysql -u root -p < backend/seed.sql
-````
+```
 
 ---
 
-### Configurar variáveis de ambiente
+### Configure Environment Variables
 
-Crie um arquivo `.env` dentro da pasta `backend/` com base no exemplo:
+Create a `.env` file inside the `backend/` directory based on the example below:
 
-```bash
+```env
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=root
-DB_PASSWORD=dbpassword
+DB_PASSWORD=your_db_password
 DB_NAME=inventory_db
 PORT=5000
 ```
 
 ---
 
-### Instalar dependências
+### Install Dependencies
 
 ```bash
 cd backend
@@ -90,39 +89,38 @@ pip install -r requirements.txt
 
 ---
 
-### Executar o backend
+### Run the Backend
 
 ```bash
 python app.py
 ```
 
-A API iniciará em:
+The API will start at:
 
-[http://localhost:5000](http://localhost:5000)
-
----
-
-### Abrir o frontend
-
-Abra `frontend/index.html` diretamente no navegador.
+http://localhost:5000
 
 ---
 
-## Funcionalidades
+### Open the Frontend
 
-* **Listagem de produtos** e **pedidos**
-* **Criação de pedidos com controle de concorrência**
-* **Painel administrativo completo**:
-
-  * Adicionar produto
-  * Repor estoque
-  * Remover produto
-  * Registrar vendas
-* **Tratamento de erros** e **validação de estoque**
+Open `frontend/index.html` directly in your browser.
 
 ---
 
-## Estrutura do Banco de Dados
+## Features
+
+- **Product and order listing**
+- **Order creation with concurrency control**
+- **Full admin dashboard**:
+  - Add product
+  - Restock inventory
+  - Remove product
+  - Record sales
+- **Error handling** and **stock validation**
+
+---
+
+## Database Schema
 
 ```sql
 CREATE DATABASE IF NOT EXISTS inventory_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -147,108 +145,107 @@ CREATE INDEX idx_orders_created_at ON orders (created_at DESC);
 
 ---
 
-## Endpoints da API
+## API Endpoints
 
-### Produtos
+### Products
 
-| Método  | Endpoint         | Descrição                      |
+| Method  | Endpoint         | Description                    |
 | :------ | :--------------- | :----------------------------- |
-| **GET** | `/products`      | Lista todos os produtos        |
-| **GET** | `/products/{id}` | Retorna detalhes de um produto |
+| **GET** | `/products`      | Lists all products             |
+| **GET** | `/products/{id}` | Returns details of a product   |
 
 ---
 
-### Pedidos
+### Orders
 
-| Método   | Endpoint  | Corpo (JSON)                        | Descrição                                                           |
-| :------- | :-------- | :---------------------------------- | :------------------------------------------------------------------ |
-| **GET**  | `/orders` | —                                   | Lista todos os pedidos                                              |
-| **POST** | `/orders` | `{ "productId": 1, "quantity": 2 }` | Cria um novo pedido, debitando estoque com controle de concorrência |
-
----
-
-### Administração (extra – painel de controle)
-
-| Método     | Endpoint               | Corpo (JSON)                          | Descrição                  |
-| :--------- | :--------------------- | :------------------------------------ | :------------------------- |
-| **POST**   | `/admin/products`      | `{ "name": "Caneta", "stock": 10 }`   | Adiciona novo produto      |
-| **PATCH**  | `/admin/products/{id}` | `{ "action": "add", "amount": 5 }`    | Reabastece o estoque       |
-| **PATCH**  | `/admin/products/{id}` | `{ "action": "remove", "amount": 2 }` | Remove unidades do estoque |
-| **DELETE** | `/admin/products/{id}` | —                                     | Remove produto do sistema  |
+| Method   | Endpoint  | Body (JSON)                         | Description                                                      |
+| :------- | :-------- | :---------------------------------- | :--------------------------------------------------------------- |
+| **GET**  | `/orders` | —                                   | Lists all orders                                                 |
+| **POST** | `/orders` | `{ "productId": 1, "quantity": 2 }` | Creates a new order, deducting stock with concurrency control    |
 
 ---
 
-## Teste de Concorrência
+### Administration (Dashboard)
 
-O arquivo `backend/tests/concurrency_test.py` simula **múltiplas requisições simultâneas** para o endpoint `POST /orders`.
+| Method     | Endpoint               | Body (JSON)                           | Description                 |
+| :--------- | :--------------------- | :------------------------------------ | :-------------------------- |
+| **POST**   | `/admin/products`      | `{ "name": "Pen", "stock": 10 }`      | Adds a new product          |
+| **PATCH**  | `/admin/products/{id}` | `{ "action": "add", "amount": 5 }`    | Restocks product inventory  |
+| **PATCH**  | `/admin/products/{id}` | `{ "action": "remove", "amount": 2 }` | Removes units from stock    |
+| **DELETE** | `/admin/products/{id}` | —                                     | Removes product from system |
 
-Esse teste garante que o sistema **nunca permite estoque negativo** e que o **controle transacional** funciona corretamente.
+---
 
-### Exemplo de execução:
+## Concurrency Test
+
+The `backend/tests/concurrency_test.py` script simulates **multiple simultaneous requests** to the `POST /orders` endpoint.
+
+This test ensures the system **never allows negative stock** and that **transactional locking** works as expected.
+
+### Running the Test
 
 ```bash
 cd backend/tests
 python concurrency_test.py
 ```
 
-Exemplo de saída esperada:
+Example expected output:
 
-```
-[OK] Pedido 1 criado
-[OK] Pedido 2 criado
-[OK] Pedido 3 criado
+```text
+[OK] Order 1 created
+[OK] Order 2 created
+[OK] Order 3 created
 ...
-Estoque final: 0
-Nenhum erro de concorrência detectado
+Final stock: 0
+No concurrency errors detected
 ```
 
 ---
 
 ## Frontend
 
-A interface foi construída **sem frameworks**, usando apenas:
+The interface was built **without frameworks**, using only:
 
-* HTML5
-* CSS3
-* JavaScript (fetch API)
+- HTML5
+- CSS3
+- JavaScript (`fetch` API)
 
-### Recursos:
+### Controls
 
-* Botão **“Novo Produto”** → chama `POST /admin/products`
-* Botão **“+ Estoque”** → chama `PATCH /admin/products/{id}`
-* Botão **“Vender”** → abre modal e executa `POST /orders`
-* Botão **“Remover”** → chama `DELETE /admin/products/{id}`
-* Botão **“Atualizar”** → recarrega a lista de produtos/pedidos
-
----
-
-## Tecnologias Utilizadas
-
-| Camada             | Tecnologia                                              |
-| :----------------- | :------------------------------------------------------ |
-| **Backend**        | Python 3.10, Flask, Flask-CORS, MySQL Connector, Dotenv |
-| **Banco de Dados** | MySQL 8                                                 |
-| **Frontend**       | HTML, CSS, JavaScript                                   |
-| **Testes**         | Script Python com `requests` e `threading`              |
-| **Padrão de API**  | REST (JSON)                                             |
+- **"New Product" button** → calls `POST /admin/products`
+- **"+ Stock" button** → calls `PATCH /admin/products/{id}`
+- **"Sell" button** → opens modal and calls `POST /orders`
+- **"Remove" button** → calls `DELETE /admin/products/{id}`
+- **"Refresh" button** → reloads the product/order lists
 
 ---
 
-## Controle de Concorrência
+## Tech Stack
 
-O controle é implementado via **transações e bloqueios (FOR UPDATE)** no MySQL,
-garantindo consistência mesmo sob múltiplas requisições simultâneas.
+| Layer        | Technology                                              |
+| :----------- | :------------------------------------------------------ |
+| **Backend**  | Python 3.10, Flask, Flask-CORS, MySQL Connector, Dotenv |
+| **Database** | MySQL 8                                                 |
+| **Frontend** | HTML, CSS, JavaScript                                   |
+| **Testing**  | Python script with `requests` and `threading`           |
+| **API Style**| REST (JSON)                                             |
 
-**Fluxo resumido do `process_order`:**
+---
 
-1. Inicia transação
-2. Faz `SELECT stock FROM products WHERE id = %s FOR UPDATE`
-3. Verifica se há estoque suficiente
-4. Atualiza estoque (`UPDATE products SET stock = stock - %s`)
-5. Cria registro em `orders`
-6. Dá `COMMIT`
+## Concurrency Control
 
-Se algo falhar, executa `ROLLBACK`.
+Concurrency control is implemented via **MySQL transactions and row-level locking (`FOR UPDATE`)**, ensuring data consistency even under simultaneous requests.
+
+**Summary of the `process_order` flow:**
+
+1. Begin transaction
+2. Execute `SELECT stock FROM products WHERE id = %s FOR UPDATE`
+3. Verify sufficient stock is available
+4. Update stock (`UPDATE products SET stock = stock - %s`)
+5. Insert record into `orders`
+6. Execute `COMMIT`
+
+If any step fails, a `ROLLBACK` is performed.
 
 ---
 
